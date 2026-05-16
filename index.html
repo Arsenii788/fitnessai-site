@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitnessAI - ИИ-тренер нового поколения</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Анимированный градиентный фон */
+        .animated-bg {
+            position: relative;
+            min-height: 500px;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Анимированные волны */
+        .waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,170.7C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x;
+            background-size: cover;
+            animation: wave 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        .wave2 {
+            animation: wave2 15s linear infinite;
+            opacity: 0.2;
+            bottom: -10px;
+        }
+
+        .wave3 {
+            animation: wave 25s linear infinite;
+            opacity: 0.1;
+            bottom: -20px;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes wave2 {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Анимированные частицы */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Анимированные круги */
+        .circles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.5;
+            }
+        }
+
+        .parallax-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .parallax-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .parallax-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Виджеты на главной */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .widget {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            background: rgba(var(--card-rgb), 0.95);
+        }
+
+        .widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .widget-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .widget-header i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Топ тренировок */
+        .top-workout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-workout-rank {
+            font-weight: bold;
+            color: var(--primary);
+            width: 30px;
+        }
+
+        .top-workout-name {
+            flex: 1;
+        }
+
+        .top-workout-count {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Мотивационная цитата */
+        .quote {
+            font-style: italic;
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            border-radius: 15px;
+            color: white;
+            margin-top: 1rem;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quote-author {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Прогресс-бар */
+        .progress-section {
+            margin-top: 1rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-custom {
+            width: 100%;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill-custom {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #ff6b6b);
+            transition: width 0.5s;
+        }
+
+        /* Колесо удачи */
+        .wheel-container {
+            text-align: center;
+        }
+
+        .wheel {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1rem;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel:hover {
+            transform: scale(1.05);
+        }
+
+        /* Онлайн-пользователи */
+        .online-users {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .online-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bg);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #4cd964;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Рейтинг пользователей */
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rating-medal {
+            width: 30px;
+            font-size: 1.2rem;
+        }
+
+        .rating-name {
+            flex: 1;
+        }
+
+        .rating-score {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Отзывы */
+        .review-card {
+            background: var(--bg);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .review-stars {
+            color: #ffc107;
+            margin-top: 0.5rem;
+        }
+
+        /* Вызов дня */
+        .daily-challenge {
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            border-radius: 15px;
+            padding: 1rem;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .daily-challenge:hover {
+            transform: scale(1.02);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .parallax-content h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitnessAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="active">Главная</a>
+                <a href="profile.html">Профиль</a>
+                <a href="calendar.html">Календарь</a>
+                <a href="achievements.html">Достижения</a>
+                <a href="challenges.html">Челленджи</a>
+                <a href="videos.html">Видеоуроки</a>
+                <a href="forum.html">Форум</a>
+                <a href="admin.html">Админ</a>
+                <div class="theme-switcher">
+                    <i class="fas fa-palette"></i>
+                    <select id="themeSelect">
+                        <option value="dark">Тёмная</option>
+                        <option value="light">Светлая</option>
+                        <option value="neon">Неоновая</option>
+                        <option value="pastel">Пастельная</option>
+                    </select>
+                </div>
+            </div>
+            <div id="userStatus" class="user-status"></div>
+        </div>
+    </nav>
+
+    <!-- Анимированный фон вместо картинки -->
+    <div class="animated-bg">
+        <!-- Волны -->
+        <div class="waves">
+            <div class="wave"></div>
+            <div class="wave wave2"></div>
+            <div class="wave wave3"></div>
+        </div>
+
+        <!-- Частицы -->
+        <div class="particles" id="particles"></div>
+
+        <!-- Анимированные круги -->
+        <div class="circles">
+            <div class="circle" style="width: 300px; height: 300px; top: -150px; right: -150px;"></div>
+            <div class="circle" style="width: 200px; height: 200px; bottom: -100px; left: -100px; animation-delay: 2s;"></div>
+            <div class="circle" style="width: 150px; height: 150px; top: 50%; left: 20%; animation-delay: 4s;"></div>
+            <div class="circle" style="width: 250px; height: 250px; bottom: 20%; right: 10%; animation-delay: 1s;"></div>
+        </div>
+
+        <div class="parallax-content">
+            <h1>🏋️‍♂️ FitnessAI</h1>
+            <p>Искусственный интеллект для твоего идеального тела</p>
+            <button class="btn-primary btn-gradient" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'})">
+                <i class="fas fa-play"></i> Начать тренировку
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Дашборд с виджетами (остается без изменений) -->
+        <div class="dashboard-grid">
+            <!-- Виджет: Прогресс пользователя -->
+            <div class="widget" id="progressWidget">
+                <div class="widget-header">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Мой прогресс</span>
+                </div>
+                <div id="userProgressContent">
+                    <div class="progress-section">
+                        <div class="progress-label">
+                            <span>🏋️ Тренировки</span>
+                            <span id="workoutProgressText">0/100</span>
+                        </div>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill-custom" id="workoutProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-section" style="margin-top: 1rem;">
+                        <div class="progress-label">
+                            <span>🏆 Достижения</span>
+                            <span id="achievementProgressText">0/8</span>
+                        </div>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill-custom" id="achievementProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-section" style="margin-top: 1rem;">
+                        <div class="progress-label">
+                            <span>🔥 Текущая серия</span>
+                            <span id="streakText">0 дней</span>
+                        </div>
+                    </div>
+                    <div id="nextGoalText" style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;"></div>
+                </div>
+            </div>
+
+            <!-- Виджет: Топ тренировок недели -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-fire"></i>
+                    <span>🔥 Топ тренировок недели</span>
+                </div>
+                <div id="topWorkouts">
+                    <div class="top-workout-item">
+                        <div class="top-workout-rank">🥇</div>
+                        <div class="top-workout-name">Отжимания с широкой постановкой</div>
+                        <div class="top-workout-count">156 раз</div>
+                    </div>
+                    <div class="top-workout-item">
+                        <div class="top-workout-rank">🥈</div>
+                        <div class="top-workout-name">Приседания со штангой</div>
+                        <div class="top-workout-count">142 раза</div>
+                    </div>
+                    <div class="top-workout-item">
+                        <div class="top-workout-rank">🥉</div>
+                        <div class="top-workout-name">Планка</div>
+                        <div class="top-workout-count">89 раз</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Виджет: Рейтинг пользователей -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-trophy"></i>
+                    <span>🏆 Топ пользователей</span>
+                </div>
+                <div id="topUsers"></div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Виджет: Колесо удачи -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-gamepad"></i>
+                    <span>🎡 Колесо удачи</span>
+                </div>
+                <div class="wheel-container">
+                    <div class="wheel" id="wheel" onclick="spinWheel()">
+                        <i class="fas fa-circle-notch fa-4x" style="color: var(--primary);"></i>
+                        <div style="margin-top: 0.5rem;">Нажми, чтобы крутить!</div>
+                    </div>
+                    <div id="wheelResult" style="margin-top: 1rem; font-weight: bold;"></div>
+                </div>
+            </div>
+
+            <!-- Виджет: Вызов дня -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>⚡ Вызов дня</span>
+                </div>
+                <div class="daily-challenge" id="dailyChallenge" onclick="acceptDailyChallenge()">
+                    <i class="fas fa-dumbbell" style="font-size: 2rem;"></i>
+                    <div id="dailyChallengeText">Загрузка...</div>
+                    <small>Нажми, чтобы принять вызов!</small>
+                </div>
+            </div>
+
+            <!-- Виджет: Мотивационная цитата -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-quote-left"></i>
+                    <span>💪 Мотивация</span>
+                </div>
+                <div class="quote" id="quoteWidget">
+                    <div class="quote-text" id="quoteText"></div>
+                    <div class="quote-author" id="quoteAuthor"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Виджет: Онлайн пользователи -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-users"></i>
+                    <span>👥 Сейчас онлайн</span>
+                </div>
+                <div id="onlineCount" style="font-size: 2rem; font-weight: bold; margin-bottom: 1rem;"></div>
+                <div class="online-users" id="onlineUsers"></div>
+            </div>
+
+            <!-- Виджет: Отзывы -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-star"></i>
+                    <span>⭐ Отзывы пользователей</span>
+                </div>
+                <div id="reviews"></div>
+            </div>
+
+            <!-- Виджет: Погода и рекомендации -->
+            <div class="widget">
+                <div class="widget-header">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span>🌤️ Погода</span>
+                </div>
+                <div id="weatherWidget">
+                    <div style="text-align: center; padding: 1rem;">
+                        <i class="fas fa-cloud-sun fa-3x"></i>
+                        <div id="weatherTemp" style="font-size: 1.5rem; font-weight: bold; margin-top: 0.5rem;">--°C</div>
+                        <div id="weatherCondition">Загрузка...</div>
+                        <div id="weatherRecommendation" style="margin-top: 1rem; padding: 0.5rem; background: var(--bg); border-radius: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Генератор тренировок -->
+        <div class="generator-card card-3d" id="generator">
+            <h2><i class="fas fa-brain"></i> Нейросеть FitnessAI</h2>
+            <div class="form-group">
+                <label><i class="fas fa-venus-mars"></i> Пол</label>
+                <select id="gender">
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-map-marker-alt"></i> Место тренировок</label>
+                <select id="location">
+                    <option value="home">Дома</option>
+                    <option value="gym">В зале</option>
+                    <option value="street">На турниках (воркаут)</option>
+                    <option value="cardio">Кардио (бег/велосипед)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-chart-line"></i> Уровень подготовки</label>
+                <select id="level">
+                    <option value="beginner">Начинающий</option>
+                    <option value="intermediate">Средний</option>
+                    <option value="advanced">Продвинутый</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-bullseye"></i> Цель тренировки</label>
+                <select id="goal">
+                    <option value="muscle">Набор мышечной массы</option>
+                    <option value="weightloss">Похудение</option>
+                    <option value="endurance">Выносливость</option>
+                    <option value="strength">Сила</option>
+                </select>
+            </div>
+            <button id="generateBtn" class="btn-primary btn-gradient"><i class="fas fa-magic"></i> Сгенерировать тренировку</button>
+            <div id="workoutResult" class="workout-result" style="display:none;"></div>
+        </div>
+
+        <!-- Таймер -->
+        <div class="timer">
+            <h3><i class="fas fa-hourglass-half"></i> Таймер упражнений</h3>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="form-group">
+                <input type="number" id="timerMinutes" placeholder="Минуты" value="1" style="width: 100px; display: inline-block; margin-right: 10px;">
+                <input type="number" id="timerSeconds" placeholder="Секунды" value="0" style="width: 100px; display: inline-block;">
+            </div>
+            <button id="startTimer" class="btn-primary">Старт</button>
+            <button id="stopTimer" class="btn-secondary">Стоп</button>
+        </div>
+
+        <div class="telegram-card card-3d">
+            <i class="fab fa-telegram"></i>
+            <h3>Попробуй нашего Telegram бота!</h3>
+            <p>Получай тренировки прямо в мессенджере</p>
+            <a href="https://t.me/FitnessAI_bot" target="_blank" class="btn-tg btn-gradient">Перейти в Telegram →</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Добавьте эту функцию в начало script
+const API_URL = '/api';
+
+async function saveWorkoutToDB(workoutText, workoutType, difficulty, goal) {
+    const token = localStorage.getItem('token');
+    const currentUser = JSON.parse(localStorage.getItem('fitness_currentUser'));
+
+    if (!token || !currentUser) {
+        console.log('Не авторизован, тренировка не сохранена');
+        return false;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/workouts`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                user_id: currentUser.id,
+                workout_name: `${workoutType} - ${difficulty}`,
+                workout_type: workoutType,
+                difficulty: difficulty,
+                goal: goal,
+                exercises: workoutText,
+                performed_date: new Date().toISOString().split('T')[0]
+            })
+        });
+
+        if (response.ok) {
+            console.log('✅ Тренировка сохранена в БД');
+            return true;
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+    }
+    return false;
+}
+
+// ИЗМЕНИТЕ ваш обработчик generateBtn, добавив сохранение:
+// Найдите этот код и добавьте вызов saveWorkoutToDB
+        // Создание анимированных частиц
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = Math.random() * 10 + 5 + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Мотивационные цитаты
+        const quotes = [
+            { text: "Единственная плохая тренировка — та, которой не было.", author: "Ричард Симмонс" },
+            { text: "Тело достигает того, во что верит разум.", author: "Арнольд Шварценеггер" },
+            { text: "Неважно, как медленно ты идешь, главное — не останавливаться.", author: "Конфуций" },
+            { text: "Твоя единственная граница — это ты сам.", author: "Джон Р. Даллас" },
+            { text: "Успех — это сумма маленьких усилий, повторяемых день за днем.", author: "Роберт Колльер" }
+        ];
+
+        // Вызовы дня
+        const dailyChallenges = [
+            { text: "Сделай 50 отжиманий", reward: "50 XP" },
+            { text: "Пробеги 2 км", reward: "100 XP" },
+            { text: "Выполни планку 3 минуты", reward: "75 XP" },
+            { text: "Сделай 100 приседаний", reward: "80 XP" },
+            { text: "Проведи 20 минут на растяжку", reward: "60 XP" }
+        ];
+
+        // Топ пользователей
+        function updateTopUsers() {
+            const storedUsers = localStorage.getItem('fitness_users');
+            if (storedUsers) {
+                let users = JSON.parse(storedUsers);
+                users = users.map(u => ({
+                    name: u.username,
+                    score: (u.workouts?.length || 0) * 10 + (u.achievements?.length || 0) * 50
+                }));
+                users.sort((a, b) => b.score - a.score);
+                const top3 = users.slice(0, 5);
+
+                const topUsersDiv = document.getElementById('topUsers');
+                if (topUsersDiv) {
+                    topUsersDiv.innerHTML = top3.map((user, i) => {
+                        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '📊';
+                        return `
+                            <div class="rating-item">
+                                <div class="rating-medal">${medal}</div>
+                                <div class="rating-name">${user.name}</div>
+                                <div class="rating-score">${user.score} очков</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Обновление прогресса пользователя
+        function updateUserProgress() {
+            const currentUser = JSON.parse(localStorage.getItem('fitness_currentUser'));
+            if (currentUser) {
+                const workoutsCount = currentUser.workouts?.length || 0;
+                const achievementsCount = currentUser.achievements?.length || 0;
+
+                const workoutProgress = Math.min(100, (workoutsCount / 100) * 100);
+                const achievementProgress = Math.min(100, (achievementsCount / 8) * 100);
+
+                const workoutProgressElem = document.getElementById('workoutProgressBar');
+                const workoutTextElem = document.getElementById('workoutProgressText');
+                const achievementProgressElem = document.getElementById('achievementProgressBar');
+                const achievementTextElem = document.getElementById('achievementProgressText');
+
+                if (workoutProgressElem) workoutProgressElem.style.width = workoutProgress + '%';
+                if (workoutTextElem) workoutTextElem.innerText = `${workoutsCount}/100`;
+                if (achievementProgressElem) achievementProgressElem.style.width = achievementProgress + '%';
+                if (achievementTextElem) achievementTextElem.innerText = `${achievementsCount}/8`;
+
+                // Расчет серии
+                const dates = [...new Set(currentUser.workoutDates?.map(d => d.split('T')[0]) || [])].sort();
+                let streak = 0;
+                for (let i = 0; i < dates.length; i++) {
+                    if (i === 0) streak = 1;
+                    else {
+                        const prev = new Date(dates[i-1]);
+                        const curr = new Date(dates[i]);
+                        const diff = (curr - prev) / (1000 * 60 * 60 * 24);
+                        if (diff === 1) streak++;
+                        else streak = 1;
+                    }
+                }
+                const today = new Date().toISOString().split('T')[0];
+                const hasToday = dates.includes(today);
+                const currentStreak = hasToday ? streak : 0;
+                const streakElem = document.getElementById('streakText');
+                if (streakElem) streakElem.innerText = currentStreak + ' дней';
+
+                // Следующая цель
+                let nextGoal = '';
+                if (workoutsCount < 10) nextGoal = 'Сделай еще ' + (10 - workoutsCount) + ' тренировок до достижения "Новичок"';
+                else if (workoutsCount < 50) nextGoal = 'Сделай еще ' + (50 - workoutsCount) + ' тренировок до достижения "Любитель"';
+                else if (workoutsCount < 100) nextGoal = 'Сделай еще ' + (100 - workoutsCount) + ' тренировок до достижения "Профессионал"';
+                else nextGoal = 'Ты настоящий профессионал! Продолжай в том же духе!';
+
+                const nextGoalElem = document.getElementById('nextGoalText');
+                if (nextGoalElem) nextGoalElem.innerHTML = '<i class="fas fa-bullseye"></i> ' + nextGoal;
+            }
+        }
+
+        // Колесо удачи
+        window.spinWheel = function() {
+            const exercises = [
+                "🏃 10 минут бега", "💪 20 отжиманий", "🧘 5 минут планки",
+                "🦵 30 приседаний", "🤸 15 выпадов", "⭐ Бонус: +50 XP"
+            ];
+            const random = Math.floor(Math.random() * exercises.length);
+            const result = exercises[random];
+            const wheelResult = document.getElementById('wheelResult');
+            if (wheelResult) {
+                wheelResult.innerHTML = `
+                    <div style="animation: fadeInUp 0.5s ease;">
+                        🎉 Тебе выпало: <strong>${result}</strong> 🎉
+                    </div>
+                `;
+                setTimeout(() => {
+                    wheelResult.innerHTML = '';
+                }, 5000);
+            }
+        };
+
+        // Принять вызов дня
+        window.acceptDailyChallenge = function() {
+            const challenge = dailyChallenges[Math.floor(Math.random() * dailyChallenges.length)];
+            showNotification(`Вы приняли вызов: ${challenge.text}. Награда: ${challenge.reward}`, 'success');
+        };
+
+        // Обновить онлайн пользователей
+        function updateOnlineUsers() {
+            const storedUsers = localStorage.getItem('fitness_users');
+            if (storedUsers) {
+                let users = JSON.parse(storedUsers);
+                const onlineCount = Math.floor(Math.random() * 20) + 5;
+                const onlineCountElem = document.getElementById('onlineCount');
+                if (onlineCountElem) onlineCountElem.innerHTML = onlineCount;
+
+                const onlineUsersDiv = document.getElementById('onlineUsers');
+                if (onlineUsersDiv) {
+                    const randomUsers = users.slice(0, Math.min(5, users.length));
+                    onlineUsersDiv.innerHTML = randomUsers.map(user => `
+                        <div class="online-user">
+                            <div class="online-dot"></div>
+                            <span>${user.username}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // Погода и рекомендации
+        function updateWeather() {
+            const temperatures = [-5, 0, 5, 10, 15, 20, 25, 30];
+            const conditions = ['Солнечно', 'Облачно', 'Дождь', 'Снег', 'Ветер'];
+            const temp = temperatures[Math.floor(Math.random() * temperatures.length)];
+            const condition = conditions[Math.floor(Math.random() * conditions.length)];
+
+            const weatherTemp = document.getElementById('weatherTemp');
+            const weatherCondition = document.getElementById('weatherCondition');
+            if (weatherTemp) weatherTemp.innerHTML = `${temp > 0 ? '+' : ''}${temp}°C`;
+            if (weatherCondition) weatherCondition.innerHTML = condition;
+
+            let recommendation = '';
+            if (temp > 25) recommendation = '☀️ Отличная погода для пробежки на улице! Не забудь воду.';
+            else if (temp > 15) recommendation = '🌤️ Идеально для тренировки на свежем воздухе.';
+            else if (temp > 5) recommendation = '🏃 Хорошая погода для активной тренировки.';
+            else if (temp > -5) recommendation = '🏠 Рекомендуем тренироваться дома или в зале.';
+            else recommendation = '🔥 Отличный день для интенсивной тренировки в помещении!';
+
+            const weatherRecommendation = document.getElementById('weatherRecommendation');
+            if (weatherRecommendation) weatherRecommendation.innerHTML = recommendation;
+        }
+
+        // Обновить цитату
+        function updateQuote() {
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            const quoteText = document.getElementById('quoteText');
+            const quoteAuthor = document.getElementById('quoteAuthor');
+            if (quoteText) quoteText.innerHTML = `"${randomQuote.text}"`;
+            if (quoteAuthor) quoteAuthor.innerHTML = `— ${randomQuote.author}`;
+        }
+
+        // Обновить вызов дня
+        function updateDailyChallenge() {
+            const randomChallenge = dailyChallenges[Math.floor(Math.random() * dailyChallenges.length)];
+            const dailyChallengeText = document.getElementById('dailyChallengeText');
+            if (dailyChallengeText) dailyChallengeText.innerHTML = randomChallenge.text;
+        }
+
+        // Отзывы
+        function updateReviews() {
+            const reviews = [
+                { name: "Анна", text: "Лучший фитнес-трекер! Уже сбросила 5 кг за месяц!", rating: 5 },
+                { name: "Михаил", text: "Нейросеть подбирает отличные тренировки, прогресс налицо!", rating: 5 },
+                { name: "Екатерина", text: "Удобный календарь и челленджи очень мотивируют!", rating: 4 },
+                { name: "Дмитрий", text: "После месяца занятий чувствую себя намного лучше!", rating: 5 }
+            ];
+
+            const reviewsDiv = document.getElementById('reviews');
+            if (reviewsDiv) {
+                reviewsDiv.innerHTML = reviews.map(r => `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">${r.name[0]}</div>
+                            <div>
+                                <strong>${r.name}</strong>
+                                <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+                            </div>
+                        </div>
+                        <p>${r.text}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Инициализация виджетов
+        function initWidgets() {
+            updateTopUsers();
+            updateUserProgress();
+            updateOnlineUsers();
+            updateWeather();
+            updateQuote();
+            updateDailyChallenge();
+            updateReviews();
+            createParticles();
+
+            // Обновление каждые 30 секунд
+            setInterval(() => {
+                updateOnlineUsers();
+                updateQuote();
+                updateDailyChallenge();
+            }, 30000);
+        }
+
+        // Запуск после загрузки
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(initWidgets, 500);
+        });
+    </script>
+</body>
+</html>

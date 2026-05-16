@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Челленджи - FitnessAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .challenges-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .challenge-card {
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .challenge-card.active {
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .challenge-header {
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            padding: 1.5rem;
+            color: white;
+            text-align: center;
+        }
+
+        .challenge-days {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .challenge-content {
+            padding: 1.5rem;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: var(--bg);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .btn-challenge {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+
+        .btn-start {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-complete {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-progress {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .reward {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .progress-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-item.completed {
+            color: var(--primary);
+        }
+
+        .progress-item.today {
+            background: var(--primary);
+            color: white;
+            border-radius: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitnessAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="profile.html">Профиль</a>
+                <a href="calendar.html">Календарь</a>
+                <a href="achievements.html">Достижения</a>
+                <a href="challenges.html" class="active">Челленджи</a>
+                <a href="videos.html">Видеоуроки</a>
+                <a href="forum.html">Форум</a>
+                <a href="admin.html">Админ</a>
+                <div class="theme-switcher">
+                    <i class="fas fa-palette"></i>
+                    <select id="themeSelect">
+                        <option value="dark">Тёмная</option>
+                        <option value="light">Светлая</option>
+                        <option value="neon">Неоновая</option>
+                        <option value="pastel">Пастельная</option>
+                    </select>
+                </div>
+            </div>
+            <div id="userStatus" class="user-status"></div>
+        </div>
+    </nav>
+
+    <div class="challenges-container">
+        <h2><i class="fas fa-trophy"></i> Фитнес-челленджи</h2>
+        <p>Примите вызов и станьте лучше! Выполняйте задания и получайте награды.</p>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <button id="createChallengeBtn" class="btn-primary" style="margin-bottom: 2rem;">
+            <i class="fas fa-plus"></i> Создать свой челлендж
+        </button>
+
+        <div class="challenges-grid" id="challengesGrid"></div>
+    </div>
+
+    <!-- Модальное окно для создания челленджа -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <h3>Создать новый челлендж</h3>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="newChallengeName" placeholder="Например: 30 дней планки">
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea id="newChallengeDesc" rows="3" placeholder="Опишите челлендж"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Длительность (дней)</label>
+                <input type="number" id="newChallengeDays" value="30" min="1" max="365">
+            </div>
+            <div class="form-group">
+                <label>Ежедневное задание</label>
+                <input type="text" id="newChallengeTask" placeholder="Например: Планка 1 минута">
+            </div>
+            <div class="form-group">
+                <label>Награда</label>
+                <input type="text" id="newChallengeReward" placeholder="Например: 🏆 Достижение">
+            </div>
+            <button id="saveNewChallenge" class="btn-primary">Создать</button>
+            <button onclick="closeCreateModal()" class="btn-secondary">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра прогресса -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content">
+            <h3 id="progressTitle"></h3>
+            <div id="progressList" class="progress-list"></div>
+            <button onclick="closeProgressModal()" class="btn-primary" style="margin-top: 1rem;">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentUser = null;
+        let users = [];
+
+        // Загрузка данных
+        function loadData() {
+            const storedUsers = localStorage.getItem('fitness_users');
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            }
+
+            const storedCurrentUser = localStorage.getItem('fitness_currentUser');
+            if (storedCurrentUser) {
+                currentUser = JSON.parse(storedCurrentUser);
+            }
+        }
+
+        // Сохранение данных
+        function saveData() {
+            localStorage.setItem('fitness_users', JSON.stringify(users));
+            if (currentUser) {
+                localStorage.setItem('fitness_currentUser', JSON.stringify(currentUser));
+            }
+        }
+
+        // Показать уведомление
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--card);
+                color: var(--text);
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                border-left: 4px solid var(--primary);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1001;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Инициализация данных пользователя
+        function initUserChallenges() {
+            if (!currentUser.challenges) {
+                currentUser.challenges = [];
+            }
+            if (!currentUser.activeChallenges) {
+                currentUser.activeChallenges = [];
+            }
+            if (!currentUser.challengeProgress) {
+                currentUser.challengeProgress = {};
+            }
+            if (!currentUser.challengeCompletionDates) {
+                currentUser.challengeCompletionDates = {};
+            }
+        }
+
+        // Базовые челленджи
+        const defaultChallenges = [
+            {
+                id: 1,
+                name: "30 дней планки",
+                description: "Держите планку каждый день, увеличивая время",
+                days: 30,
+                dailyTask: "Планка 1 минута",
+                reward: "🏆 Достижение 'Стальной пресс'",
+                icon: "fa-tablets",
+                isDefault: true
+            },
+            {
+                id: 2,
+                name: "100 отжиманий",
+                description: "Научитесь делать 100 отжиманий за подход",
+                days: 30,
+                dailyTask: "Отжимания (увеличивайте количество)",
+                reward: "🏆 Достижение 'Силач'",
+                icon: "fa-hand-fist",
+                isDefault: true
+            },
+            {
+                id: 3,
+                name: "5 км бега",
+                description: "Научитесь пробегать 5 км без остановки",
+                days: 21,
+                dailyTask: "Бег (увеличивайте дистанцию)",
+                reward: "🏆 Достижение 'Бегун'",
+                icon: "fa-person-running",
+                isDefault: true
+            }
+        ];
+
+        // Получить все челленджи
+        function getAllChallenges() {
+            const customChallenges = currentUser.challenges || [];
+            return [...defaultChallenges, ...customChallenges];
+        }
+
+        // Обновить статистику
+        function updateStats() {
+            const allChallenges = getAllChallenges();
+            const activeCount = currentUser.activeChallenges?.length || 0;
+
+            let completedCount = 0;
+            for (let id in currentUser.challengeProgress) {
+                const challenge = allChallenges.find(c => c.id == id);
+                if (challenge && currentUser.challengeProgress[id] >= challenge.days) {
+                    completedCount++;
+                }
+            }
+
+            const customCount = currentUser.challenges?.length || 0;
+
+            const statsHtml = `
+                <div class="stat-card">
+                    <div class="stat-number">${activeCount}</div>
+                    <div>Активных</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${completedCount}</div>
+                    <div>Завершенных</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${customCount}</div>
+                    <div>Своих</div>
+                </div>
+            `;
+
+            document.getElementById('statsGrid').innerHTML = statsHtml;
+        }
+
+        // Отобразить челленджи
+        function renderChallenges() {
+            const grid = document.getElementById('challengesGrid');
+            if (!grid) return;
+
+            const allChallenges = getAllChallenges();
+            grid.innerHTML = '';
+
+            allChallenges.forEach(challenge => {
+                const progress = currentUser.challengeProgress[challenge.id] || 0;
+                const isActive = currentUser.activeChallenges?.includes(challenge.id);
+                const isCompleted = progress >= challenge.days;
+                const percent = Math.min(100, (progress / challenge.days) * 100);
+
+                const card = document.createElement('div');
+                card.className = `challenge-card ${isActive ? 'active' : ''}`;
+
+                let buttonsHtml = '';
+                if (isActive && !isCompleted) {
+                    buttonsHtml = `
+                        <button class="btn-challenge btn-progress" onclick="viewProgress(${challenge.id})">
+                            <i class="fas fa-chart-line"></i> Прогресс (${progress}/${challenge.days})
+                        </button>
+                        <button class="btn-challenge btn-complete" onclick="completeDay(${challenge.id})">
+                            <i class="fas fa-check"></i> Отметить день
+                        </button>
+                    `;
+                } else if (!isActive && !isCompleted) {
+                    buttonsHtml = `
+                        <button class="btn-challenge btn-start" onclick="startChallenge(${challenge.id})">
+                            <i class="fas fa-play"></i> Начать челлендж
+                        </button>
+                    `;
+                } else if (isCompleted) {
+                    buttonsHtml = `
+                        <button class="btn-challenge btn-progress" onclick="viewProgress(${challenge.id})">
+                            <i class="fas fa-trophy"></i> Завершено! (${progress}/${challenge.days})
+                        </button>
+                    `;
+                }
+
+                if (!challenge.isDefault && !isActive && !isCompleted) {
+                    buttonsHtml += `
+                        <button class="btn-challenge" style="background: #ffc107; color: #333; margin-top: 0.5rem;" onclick="editChallenge(${challenge.id})">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </button>
+                        <button class="btn-challenge" style="background: #dc3545; color: white; margin-top: 0.5rem;" onclick="deleteChallenge(${challenge.id})">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="challenge-header">
+                        <i class="fas ${challenge.icon}" style="font-size: 2rem;"></i>
+                        <div class="challenge-days">${challenge.days} дней</div>
+                        <h3>${escapeHtml(challenge.name)}</h3>
+                    </div>
+                    <div class="challenge-content">
+                        <p>${escapeHtml(challenge.description)}</p>
+                        <p><strong>📋 Ежедневное задание:</strong> ${escapeHtml(challenge.dailyTask)}</p>
+                        ${isActive ? `
+                            <div class="progress-bar-container">
+                                <div class="progress-fill" style="width: ${percent}%"></div>
+                            </div>
+                            <div style="text-align: center; margin: 0.5rem 0;">${progress}/${challenge.days} дней (${Math.round(percent)}%)</div>
+                        ` : ''}
+                        ${buttonsHtml}
+                        <div class="reward">
+                            <i class="fas fa-gift"></i> ${escapeHtml(challenge.reward)}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            updateStats();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Начать челлендж
+        window.startChallenge = function(challengeId) {
+            if (!currentUser.activeChallenges) currentUser.activeChallenges = [];
+            if (!currentUser.activeChallenges.includes(challengeId)) {
+                currentUser.activeChallenges.push(challengeId);
+                if (!currentUser.challengeProgress[challengeId]) {
+                    currentUser.challengeProgress[challengeId] = 0;
+                }
+                if (!currentUser.challengeCompletionDates[challengeId]) {
+                    currentUser.challengeCompletionDates[challengeId] = [];
+                }
+                saveData();
+                renderChallenges();
+                showNotification('Челлендж начат! Удачи!');
+            }
+        };
+
+        // Отметить выполнение дня
+        window.completeDay = function(challengeId) {
+            const allChallenges = getAllChallenges();
+            const challenge = allChallenges.find(c => c.id == challengeId);
+            if (!challenge) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            const completedDates = currentUser.challengeCompletionDates[challengeId] || [];
+            const alreadyCompletedToday = completedDates.some(d => d.date === today);
+
+            if (alreadyCompletedToday) {
+                showNotification('Сегодня вы уже отметили выполнение!');
+                return;
+            }
+
+            const currentProgress = currentUser.challengeProgress[challengeId] || 0;
+            const newProgress = currentProgress + 1;
+            currentUser.challengeProgress[challengeId] = newProgress;
+
+            if (!currentUser.challengeCompletionDates[challengeId]) {
+                currentUser.challengeCompletionDates[challengeId] = [];
+            }
+            currentUser.challengeCompletionDates[challengeId].push({
+                day: newProgress,
+                date: today
+            });
+
+            if (newProgress >= challenge.days) {
+                showNotification(`🎉 Поздравляем! Вы завершили челлендж "${challenge.name}"! ${challenge.reward}`);
+                currentUser.activeChallenges = currentUser.activeChallenges.filter(id => id != challengeId);
+
+                if (!currentUser.achievements) currentUser.achievements = [];
+                currentUser.achievements.push({
+                    name: challenge.reward,
+                    date: new Date().toISOString()
+                });
+            } else {
+                showNotification(`✅ Отлично! День ${newProgress} из ${challenge.days} завершен! Осталось ${challenge.days - newProgress} дней!`);
+            }
+
+            saveData();
+            renderChallenges();
+        };
+
+        // Просмотр прогресса
+        window.viewProgress = function(challengeId) {
+            const allChallenges = getAllChallenges();
+            const challenge = allChallenges.find(c => c.id == challengeId);
+            if (!challenge) return;
+
+            const progress = currentUser.challengeProgress[challengeId] || 0;
+            const completionDates = currentUser.challengeCompletionDates[challengeId] || [];
+
+            document.getElementById('progressTitle').innerHTML = `Прогресс: ${challenge.name}`;
+
+            let html = `<div style="margin-bottom: 1rem;"><strong>${progress}/${challenge.days} дней выполнено (${Math.round((progress/challenge.days)*100)}%)</strong></div>`;
+            html += '<div class="progress-list">';
+
+            for (let i = 1; i <= challenge.days; i++) {
+                const isCompleted = i <= progress;
+                const completedDate = completionDates.find(d => d.day === i);
+                const isToday = i === progress + 1;
+
+                html += `
+                    <div class="progress-item ${isCompleted ? 'completed' : ''} ${isToday ? 'today' : ''}">
+                        <span>День ${i}</span>
+                        <span>
+                            ${isCompleted ? `✅ Выполнено ${completedDate ? `(${new Date(completedDate.date).toLocaleDateString('ru-RU')})` : ''}` :
+                              isToday ? '🎯 Сегодняшний день' : '⏳ Ожидает'}
+                        </span>
+                    </div>
+                `;
+            }
+            html += '</div>';
+
+            document.getElementById('progressList').innerHTML = html;
+            document.getElementById('progressModal').classList.add('active');
+        };
+
+        // Создать новый челлендж
+        window.createChallenge = function() {
+            const name = document.getElementById('newChallengeName').value.trim();
+            const desc = document.getElementById('newChallengeDesc').value.trim();
+            const days = parseInt(document.getElementById('newChallengeDays').value);
+            const task = document.getElementById('newChallengeTask').value.trim();
+            const reward = document.getElementById('newChallengeReward').value.trim();
+
+            if (!name || !desc || !task || !reward) {
+                showNotification('Заполните все поля');
+                return;
+            }
+
+            const newChallenge = {
+                id: Date.now(),
+                name: name,
+                description: desc,
+                days: days,
+                dailyTask: task,
+                reward: reward,
+                icon: "fa-star",
+                isDefault: false
+            };
+
+            if (!currentUser.challenges) currentUser.challenges = [];
+            currentUser.challenges.push(newChallenge);
+            saveData();
+
+            closeCreateModal();
+            renderChallenges();
+            showNotification('Челлендж создан!');
+        };
+
+        // Редактировать челлендж
+        window.editChallenge = function(challengeId) {
+            const challenge = currentUser.challenges.find(c => c.id == challengeId);
+            if (!challenge) return;
+
+            const newName = prompt('Новое название:', challenge.name);
+            if (newName) challenge.name = newName;
+
+            const newDesc = prompt('Новое описание:', challenge.description);
+            if (newDesc) challenge.description = newDesc;
+
+            const newDays = prompt('Новая длительность (дней):', challenge.days);
+            if (newDays) challenge.days = parseInt(newDays);
+
+            const newTask = prompt('Новое ежедневное задание:', challenge.dailyTask);
+            if (newTask) challenge.dailyTask = newTask;
+
+            const newReward = prompt('Новая награда:', challenge.reward);
+            if (newReward) challenge.reward = newReward;
+
+            saveData();
+            renderChallenges();
+            showNotification('Челлендж обновлен!');
+        };
+
+        // Удалить челлендж
+        window.deleteChallenge = function(challengeId) {
+            if (confirm('Удалить этот челлендж?')) {
+                currentUser.challenges = currentUser.challenges.filter(c => c.id != challengeId);
+                delete currentUser.challengeProgress[challengeId];
+                currentUser.activeChallenges = currentUser.activeChallenges.filter(id => id != challengeId);
+                saveData();
+                renderChallenges();
+                showNotification('Челлендж удален');
+            }
+        };
+
+        // Закрыть модальные окна
+        window.closeCreateModal = function() {
+            document.getElementById('createModal').classList.remove('active');
+        };
+
+        window.closeProgressModal = function() {
+            document.getElementById('progressModal').classList.remove('active');
+        };
+
+        // Инициализация страницы
+        function init() {
+            loadData();
+
+            if (!currentUser) {
+                alert('Пожалуйста, войдите в аккаунт');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            initUserChallenges();
+            renderChallenges();
+
+            // Настройка кнопок
+            document.getElementById('createChallengeBtn').onclick = () => {
+                document.getElementById('newChallengeName').value = '';
+                document.getElementById('newChallengeDesc').value = '';
+                document.getElementById('newChallengeDays').value = '30';
+                document.getElementById('newChallengeTask').value = '';
+                document.getElementById('newChallengeReward').value = '';
+                document.getElementById('createModal').classList.add('active');
+            };
+
+            document.getElementById('saveNewChallenge').onclick = createChallenge;
+
+            // Настройка темы
+            const themeSelect = document.getElementById('themeSelect');
+            if (themeSelect) {
+                const savedTheme = localStorage.getItem('fitness_theme') || 'dark';
+                document.body.className = savedTheme;
+                themeSelect.value = savedTheme;
+                themeSelect.addEventListener('change', (e) => {
+                    document.body.className = e.target.value;
+                    localStorage.setItem('fitness_theme', e.target.value);
+                });
+            }
+
+            // Статус пользователя
+            const userStatusDiv = document.getElementById('userStatus');
+            if (userStatusDiv && currentUser) {
+                userStatusDiv.innerHTML = `
+                    <span>👋 ${currentUser.username}</span>
+                    <a href="#" id="logoutBtn" style="color: #ff4757; margin-left: 10px;">Выйти</a>
+                `;
+                document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.removeItem('fitness_currentUser');
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+
+        // Запуск после загрузки страницы
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

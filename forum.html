@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум - FitnessAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .forum-posts {
+            margin-top: 2rem;
+        }
+        .forum-post {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+            border: 1px solid var(--border);
+        }
+        .forum-post:hover {
+            transform: translateX(5px);
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .post-author img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .post-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .post-content {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        .post-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .post-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .post-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .comment {
+            margin-left: 2rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-top: 0.5rem;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .create-post-form {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .preview-image {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        .preview-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .remove-image {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            transition: transform 0.2s;
+        }
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+        .delete-post {
+            color: #ff4757;
+        }
+        .edit-post {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitnessAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="profile.html">Профиль</a>
+                <a href="calendar.html">Календарь</a>
+                <a href="achievements.html">Достижения</a>
+                <a href="challenges.html">Челленджи</a>
+                <a href="videos.html">Видеоуроки</a>
+                <a href="forum.html" class="active">Форум</a>
+                <a href="admin.html">Админ</a>
+                <div class="theme-switcher">
+                    <i class="fas fa-palette"></i>
+                    <select id="themeSelect">
+                        <option value="dark">Тёмная</option>
+                        <option value="light">Светлая</option>
+                        <option value="neon">Неоновая</option>
+                        <option value="pastel">Пастельная</option>
+                    </select>
+                </div>
+            </div>
+            <div id="userStatus" class="user-status"></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2><i class="fas fa-comments"></i> Форум сообщества</h2>
+
+        <div class="create-post-form" id="createPostForm" style="display: none;">
+            <h3><i class="fas fa-edit"></i> Создать новый пост</h3>
+            <div class="form-group">
+                <label>Заголовок *</label>
+                <input type="text" id="postTitle" placeholder="Введите заголовок">
+            </div>
+            <div class="form-group">
+                <label>Содержание *</label>
+                <textarea id="postContent" rows="5" placeholder="Поделитесь своим опытом..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Изображения</label>
+                <input type="file" id="postImages" multiple accept="image/*">
+                <div class="image-preview" id="imagePreview"></div>
+            </div>
+            <div class="post-actions">
+                <button id="submitPostBtn" class="btn-primary">Опубликовать</button>
+                <button id="cancelPostBtn" class="btn-secondary">Отмена</button>
+            </div>
+        </div>
+
+        <button id="newPostBtn" class="btn-primary" style="margin-bottom: 1rem;"><i class="fas fa-plus"></i> Создать пост</button>
+
+        <div class="forum-posts" id="forumPosts"></div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <img id="modalImage" class="modal-image">
+        <button onclick="closeImageModal()" style="position: absolute; top: 20px; right: 20px; background: white; border: none; padding: 10px; border-radius: 50%; cursor: pointer;">✕</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

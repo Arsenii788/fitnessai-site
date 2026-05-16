@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - FitnessAI</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <span>FitnessAI</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Главная</a>
+                <a href="profile.html">Профиль</a>
+                <a href="admin.html">Админ</a>
+                <div class="theme-switcher">
+                    <i class="fas fa-palette"></i>
+                    <select id="themeSelect">
+                        <option value="dark">Тёмная</option>
+                        <option value="light">Светлая</option>
+                        <option value="neon">Неоновая</option>
+                        <option value="pastel">Пастельная</option>
+                    </select>
+                </div>
+            </div>
+            <div id="userStatus" class="user-status"></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="auth-card">
+            <h2><i class="fas fa-user-plus"></i> Регистрация</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Имя пользователя *</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль *</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Пол</label>
+                    <select id="regGender">
+                        <option value="male">Мужской</option>
+                        <option value="female">Женский</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Вес (кг)</label>
+                    <input type="number" id="regWeight" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Рост (см)</label>
+                    <input type="number" id="regHeight">
+                </div>
+                <button type="submit" class="btn-primary">Зарегистрироваться</button>
+            </form>
+            <p style="margin-top: 1rem;">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const gender = document.getElementById('regGender').value;
+            const weight = parseFloat(document.getElementById('regWeight').value);
+            const height = parseFloat(document.getElementById('regHeight').value);
+
+            if (!username || !email || !password) {
+                alert('❌ Заполните все обязательные поля');
+                return;
+            }
+
+            const submitBtn = document.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Регистрация...';
+
+            try {
+                console.log('Отправка запроса на сервер...');
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        gender,
+                        weight: weight || null,
+                        height: height || null
+                    })
+                });
+
+                console.log('Статус ответа:', response.status);
+                const data = await response.json();
+                console.log('Ответ сервера:', data);
+
+                if (response.ok) {
+                    alert('✅ Регистрация успешна! Теперь войдите.');
+                    window.location.href = 'login.html';
+                } else {
+                    alert('❌ Ошибка: ' + (data.error || 'Неизвестная ошибка'));
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('❌ Ошибка соединения с сервером. Убедитесь, что сервер запущен на http://localhost:3000');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Зарегистрироваться';
+            }
+        });
+
+        // Тема
+        const themeSelect = document.getElementById('themeSelect');
+        if (themeSelect) {
+            const savedTheme = localStorage.getItem('fitness_theme') || 'dark';
+            document.body.className = savedTheme;
+            themeSelect.value = savedTheme;
+            themeSelect.addEventListener('change', (e) => {
+                document.body.className = e.target.value;
+                localStorage.setItem('fitness_theme', e.target.value);
+            });
+        }
+
+        // Статус пользователя
+        const currentUser = JSON.parse(localStorage.getItem('fitness_currentUser'));
+        const userStatus = document.getElementById('userStatus');
+        if (userStatus) {
+            if (currentUser) {
+                userStatus.innerHTML = `<span>👋 ${currentUser.username}</span> <a href="#" onclick="logout()">Выйти</a>`;
+            } else {
+                userStatus.innerHTML = '<a href="login.html">Войти</a> | <a href="register.html">Регистрация</a>';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('fitness_currentUser');
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
